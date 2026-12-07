@@ -1,15 +1,19 @@
-## Voice Agent (Twilio + Azure + Groq + Pipecat)
+# mushteri
 
-Arabic voice bot running over Twilio Media Streams. Answers real inbound phone calls.
+An Arabic voice agent that answers real inbound phone calls. It runs over Twilio Media Streams and
+is built on Pipecat.
 
-- STT: Azure Speech, `ar-KW` by default (override with `AZURE_SPEECH_LANGUAGE`)
-- LLM: Groq `openai/gpt-oss-120b`
-- TTS: Groq PlayAI Arabic `playai-tts-arabic`
-- VAD/endpointing: Silero, with `stop_secs` raised above the default so the agent stops cutting speakers off mid-sentence
+| Stage | What it uses |
+|---|---|
+| The call | Twilio Media Streams, over a WebSocket |
+| Speech to text | Azure Speech, `ar-KW` by default (override with `AZURE_SPEECH_LANGUAGE`) |
+| The model | Groq, `openai/gpt-oss-120b` |
+| Text to speech | Groq PlayAI Arabic, `playai-tts-arabic` |
+| Turn detection | Silero VAD, with `stop_secs` raised above the default so the agent stops cutting speakers off mid-sentence |
 
 Main entrypoint: `pipecat_twilio_bot.py`
 
-### Notes on the audio path
+## Notes on the audio path
 
 - The opening greeting is synthesised once at process boot, downmixed to mono, resampled to 8kHz and
   pre-chunked into 20ms frames, then pushed the moment the WebSocket opens. It never changes, so it
@@ -21,7 +25,7 @@ Main entrypoint: `pipecat_twilio_bot.py`
 - Turn-detection defaults are tuned on English speech. The thresholds here are deliberately slower,
   trading a little latency for not interrupting the caller.
 
-### Local run
+## Local run
 
 1. Create `.env` in the project root (see example below).
 2. Install deps:
@@ -48,7 +52,7 @@ ngrok http 8765
 https://YOUR-NGROK-URL/webhook
 ```
 
-### Deploying on Railway
+## Deploying on Railway
 
 - Railway will detect a Python app; set the start command to:
 
@@ -70,7 +74,9 @@ python pipecat_twilio_bot.py
 https://YOUR-RAILWAY-URL/webhook
 ```
 
-### .env example (do NOT commit this file)
+- Scaling notes for Railway are in [RAILWAY_SCALING_GUIDE.md](RAILWAY_SCALING_GUIDE.md).
+
+## .env example (never commit this file)
 
 ```env
 GROQ_API_KEY=your_groq_key
